@@ -1,0 +1,19 @@
+import React from "react";
+ 
+const App = () =>{
+  const h1=React.createElement("h1",{style: {color:"red"}}, "WElcome to React");
+return h1;
+};
+
+function MyParagraph() {
+    return (
+    <div>
+      <p>This is a paragraph in React.</p>
+    </div>
+  );
+}
+
+
+
+
+export default App;

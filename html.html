@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Advanced Typing Speed Test</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #f1f1f1;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 30px;
+      background-color: #1e1e1e;
+      border-radius: 10px;
+    }
+    #sentence {
+      font-size: 20px;
+      line-height: 1.6;
+      margin: 20px 0;
+      padding: 20px;
+      background: #2c2c2c;
+      border-radius: 10px;
+    }
+    .highlight-correct {
+      color: #4CAF50;
+    }
+    .highlight-wrong {
+      color: #f44336;
+      text-decoration: underline;
+    }
+    textarea {
+      width: 100%;
+      height: 100px;
+      font-size: 18px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid #333;
+      margin-top: 10px;
+      background: #181818;
+      color: white;
+      resize: none;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .stat-box {
+      background: #2e2e2e;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 8px;
+      min-width: 100px;
+    }
+    .stat-box h3 {
+      margin: 5px 0;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 6px;
+      margin-top: 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #timer.red {
+      color: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Speed Test</h1>
+    <div id="sentence">Click "Start Test" to begin.</div>
+    <textarea id="input" placeholder="Start typing here..." disabled></textarea>
+    
+    <div class="stats">
+      <div class="stat-box"><h3>Time</h3><p id="timer">60</p></div>
+      <div class="stat-box"><h3>WPM</h3><p id="wpm">0</p></div>
+      <div class="stat-box"><h3>Accuracy</h3><p id="accuracy">0%</p></div>
+      <div class="stat-box"><h3>Errors</h3><p id="errors">0</p></div>
+    </div>
+
+    <button onclick="startTest()">Start Test</button>
+  </div>
+
+  <script>
+    const sentences = [
+      "The quick brown fox jumps over the lazy dog.",
+      "Practice every day to improve your typing speed and accuracy.",
+      "JavaScript makes websites interactive and responsive to user actions.",
+      "Consistent effort and learning leads to success in programming.",
+      "A smooth sea never made a skilled sailor; challenges shape us."
+    ];
+
+    let currentSentence = "";
+    let timeLeft = 60;
+    let timerInterval;
+    let errorCount = 0;
+
+    const input = document.getElementById("input");
+    const sentenceDisplay = document.getElementById("sentence");
+    const timer = document.getElementById("timer");
+    const wpmDisplay = document.getElementById("wpm");
+    const accuracyDisplay = document.getElementById("accuracy");
+    const errorDisplay = document.getElementById("errors");
+
+    function startTest() {
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+      timeLeft = 60;
+      errorCount = 0;
+      timer.classList.remove("red");
+
+      currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+      sentenceDisplay.innerHTML = currentSentence.split('').map(char => `<span>${char}</span>`).join('');
+      
+      updateStats(0, 0, 0);
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      timeLeft--;
+      timer.textContent = timeLeft;
+      if (timeLeft <= 10) timer.classList.add("red");
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        input.disabled = true;
+        alert("Time's up! Check your final score.");
+      }
+    }
+
+    input.addEventListener("input", () => {
+      const userInput = input.value;
+      const spanElements = sentenceDisplay.querySelectorAll('span');
+
+      let correct = 0;
+      errorCount = 0;
+
+      spanElements.forEach((span, i) => {
+        const typedChar = userInput[i];
+        if (!typedChar) {
+          span.classList.remove("highlight-correct", "highlight-wrong");
+        } else if (typedChar === span.textContent) {
+          span.classList.add("highlight-correct");
+          span.classList.remove("highlight-wrong");
+          correct++;
+        } else {
+          span.classList.add("highlight-wrong");
+          span.classList.remove("highlight-correct");
+          errorCount++;
+        }
+      });
+
+      const grossWPM = Math.round((userInput.length / 5) / ((60 - timeLeft) / 60));
+      const accuracy = userInput.length > 0 ? Math.round((correct / userInput.length) * 100) : 0;
+
+      updateStats(grossWPM, accuracy, errorCount);
+    });
+
+    function updateStats(wpm, accuracy, errors) {
+      wpmDisplay.textContent = wpm;
+      accuracyDisplay.textContent = `${accuracy}%`;
+      errorDisplay.textContent = errors;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+1.)python -m venv myvenv 
+2).\myvenv\scripts\activate   
+3)pip install Django
+4)django-admin startproject my_first_project 
+5)cd my_first_project 
+6) python manage.py runserver
+
+not getting the image in css
+STATICFILES_ROOT = BASE_DIR/'my_first_project'
+
+
